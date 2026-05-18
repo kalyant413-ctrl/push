@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>ePaisa – Login</title>
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet"/>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Sora', sans-serif;
+      background: #0a0f1e;
+      color: #e8eaf0;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .login-wrapper {
+      width: 100%;
+      max-width: 420px;
+      padding: 24px;
+    }
+
+    .logo {
+      font-family: 'Space Mono', monospace;
+      font-size: 28px;
+      font-weight: 700;
+      color: #4f9cf9;
+      text-align: center;
+      margin-bottom: 8px;
+    }
+
+    .logo span { color: #e8eaf0; }
+
+    .tagline {
+      text-align: center;
+      font-size: 13px;
+      color: #8892b0;
+      margin-bottom: 36px;
+    }
+
+    .card {
+      background: #0d1226;
+      border: 1px solid #1e2d5a;
+      border-radius: 20px;
+      padding: 36px;
+    }
+
+    .card h2 {
+      font-size: 22px;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+
+    .card .subtitle {
+      font-size: 13px;
+      color: #8892b0;
+      margin-bottom: 28px;
+    }
+
+    /* FORM FIELD GROUP */
+    .field {
+      margin-bottom: 20px;
+    }
+
+    label {
+      display: block;
+      font-size: 12px;
+      font-weight: 500;
+      color: #8892b0;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-bottom: 8px;
+    }
+
+    input {
+      width: 100%;
+      background: #0a0f1e;
+      border: 1px solid #1e2d5a;
+      border-radius: 10px;
+      padding: 13px 16px;
+      font-family: 'Sora', sans-serif;
+      font-size: 14px;
+      color: #e8eaf0;
+      transition: border-color 0.2s;
+      outline: none;
+    }
+
+    input:focus {
+      border-color: #4f9cf9;
+    }
+
+    /* RED BORDER when input has an error */
+    input.error-input {
+      border-color: #ff4d6d;
+    }
+
+    /* ERROR MESSAGE shown below each field */
+    .error-msg {
+      font-size: 12px;
+      color: #ff4d6d;
+      margin-top: 6px;
+      display: none; /* hidden by default */
+    }
+
+    /* Shows when JavaScript adds class "visible" */
+    .error-msg.visible { display: block; }
+
+    /* ATTEMPTS WARNING BOX */
+    .attempts-warning {
+      background: rgba(255,77,109,0.1);
+      border: 1px solid rgba(255,77,109,0.3);
+      border-radius: 10px;
+      padding: 12px 16px;
+      font-size: 13px;
+      color: #ff4d6d;
+      margin-bottom: 20px;
+      display: none;
+      text-align: center;
+    }
+
+    .attempts-warning.visible { display: block; }
+
+    /* SUCCESS BOX */
+    .success-box {
+      background: rgba(67,217,160,0.1);
+      border: 1px solid rgba(67,217,160,0.3);
+      border-radius: 10px;
+      padding: 12px 16px;
+      font-size: 13px;
+      color: #43d9a0;
+      margin-bottom: 20px;
+      display: none;
+      text-align: center;
+    }
+
+    .success-box.visible { display: block; }
+
+    /* FORGOT PASSWORD LINK */
+    .forgot {
+      text-align: right;
+      margin-top: -12px;
+      margin-bottom: 24px;
+    }
+
+    .forgot a {
+      font-size: 12px;
+      color: #4f9cf9;
+      text-decoration: none;
+    }
+
+    .forgot a:hover { text-decoration: underline; }
+
+    /* LOGIN BUTTON */
+    .btn-login {
+      width: 100%;
+      padding: 14px;
+      background: #4f9cf9;
+      color: white;
+      border: none;
+      border-radius: 10px;
+      font-family: 'Sora', sans-serif;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .btn-login:hover { background: #3a87e8; }
+
+    /* DISABLED state while blocked */
+    .btn-login:disabled {
+      background: #1e2d5a;
+      color: #8892b0;
+      cursor: not-allowed;
+    }
+
+    .register-link {
+      text-align: center;
+      margin-top: 20px;
+      font-size: 13px;
+      color: #8892b0;
+    }
+
+    .register-link a {
+      color: #4f9cf9;
+      text-decoration: none;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="login-wrapper">
+    <div class="logo">e<span>Paisa</span></div>
+    <p class="tagline">Your digital wallet for Nepal</p>
+
+    <div class="card">
+      <h2>Welcome back</h2>
+      <p class="subtitle">Sign in to access your wallet</p>
+
+      <!--
+        ATTEMPTS WARNING
+        This box is hidden at first. It appears when
+        the user enters wrong credentials, showing
+        how many tries they have left.
+      -->
+      <div class="attempts-warning" id="attempts-warning"></div>
+
+      <!--
+        SUCCESS BOX
+        This appears when login is successful.
+      -->
+      <div class="success-box" id="success-box">
+        ✓ Login successful! Redirecting to dashboard...
+      </div>
+
+      <!--
+        LOGIN FORM
+        onsubmit="handleLogin(event)" means:
+        when this form is submitted, run handleLogin()
+        The "event" stops the page from refreshing.
+      -->
+      <form onsubmit="handleLogin(event)">
+
+        <!-- USERNAME FIELD -->
+        <div class="field">
+          <label for="username">Username</label>
+          <input
+            type="text"
+            id="username"
+            placeholder="Enter your username"
+            autocomplete="username"
+          />
+          <!--
+            Error message shown if username is empty.
+            JavaScript will make this visible when needed.
+          -->
+          <p class="error-msg" id="username-error">Please enter your username.</p>
+        </div>
+
+        <!-- PASSWORD FIELD -->
+        <div class="field">
+          <label for="password">Password</label>
+          <input
+            type="password"
+            id="password"
+            placeholder="Enter your password"
+            autocomplete="current-password"
+          />
+          <p class="error-msg" id="password-error">Please enter your password.</p>
+        </div>
+
+        <!-- FORGOT PASSWORD LINK -->
+        <div class="forgot">
+          <a href="forgot-password.html">Forgot password?</a>
+        </div>
+
+        <!-- SUBMIT BUTTON -->
+        <button type="submit" class="btn-login" id="login-btn">
+          Sign In
+        </button>
+      </form>
+
+      <p class="register-link">
+        Don't have an account? <a href="register.html">Create one</a>
+      </p>
+    </div>
+  </div>
+
+
+  <script>
+    // ============================================
+    // VALIDATION — YOUR MAIN TASK
+    // Validation = checking inputs before sending.
+    // This runs every time the login form is submitted.
+    // ============================================
+
+    // Track how many attempts the user has left
+    // They get 3 chances before account is blocked
+    let attemptsLeft = 3;
+    let isBlocked = false;
+
+    function handleLogin(event) {
+      // IMPORTANT: This line stops the page from
+      // refreshing when the form is submitted.
+      event.preventDefault();
+
+      // If account is already blocked, do nothing
+      if (isBlocked) return;
+
+      // Get what the user typed in each field
+      const username = document.getElementById('username').value.trim();
+      const password = document.getElementById('password').value.trim();
+
+      // ==========================================
+      // STEP 1: CHECK IF FIELDS ARE EMPTY
+      // This is the most basic validation —
+      // don't let the user submit an empty form.
+      // ==========================================
+      let hasError = false;
+
+      // Clear any old error messages first
+      clearErrors();
+
+      // Check username
+      if (username === '') {
+        // Show red border on the input
+        document.getElementById('username').classList.add('error-input');
+        // Show error message below it
+        document.getElementById('username-error').classList.add('visible');
+        hasError = true;
+      }
+
+      // Check password
+      if (password === '') {
+        document.getElementById('password').classList.add('error-input');
+        document.getElementById('password-error').classList.add('visible');
+        hasError = true;
+      }
+
+      // If either field is empty, stop here.
+      // Don't proceed to check credentials.
+      if (hasError) return;
+
+      // ==========================================
+      // STEP 2: CHECK CREDENTIALS
+      // In a real project, this would be:
+      //   fetch('/api/login', { method:'POST', body: JSON.stringify({username, password}) })
+      //   then check if response is success or fail
+      //
+      // For now, we use fake test credentials:
+      //   username: "kalyan"
+      //   password: "epaisa123"
+      // ==========================================
+      const validUsername = 'kalyan';
+      const validPassword = 'epaisa123';
+
+      if (username === validUsername && password === validPassword) {
+        // ✅ LOGIN SUCCESS
+        loginSuccess();
+      } else {
+        // ❌ LOGIN FAILED
+        loginFailed();
+      }
+    }
+
+    // ============================================
+    // LOGIN SUCCESS
+    // Show success message, redirect to dashboard
+    // ============================================
+    function loginSuccess() {
+      // Reset attempts
+      attemptsLeft = 3;
+
+      // Hide the warning box
+      document.getElementById('attempts-warning').classList.remove('visible');
+
+      // Show success box
+      document.getElementById('success-box').classList.add('visible');
+
+      // After 2 seconds, go to dashboard
+      setTimeout(() => {
+        window.location.href = 'dashboard.html';
+      }, 2000);
+    }
+
+    // ============================================
+    // LOGIN FAILED
+    // Decrease attempts, show warning message.
+    // Block account after 3 failed tries.
+    // ============================================
+    function loginFailed() {
+      attemptsLeft--;
+
+      const warningBox = document.getElementById('attempts-warning');
+      const loginBtn   = document.getElementById('login-btn');
+
+      if (attemptsLeft <= 0) {
+        // ACCOUNT BLOCKED
+        isBlocked = true;
+        warningBox.textContent = '🔒 Account blocked after 3 failed attempts. Please contact support.';
+        warningBox.classList.add('visible');
+        loginBtn.disabled = true;
+        loginBtn.textContent = 'Account Blocked';
+      } else {
+        // Show how many tries are left
+        warningBox.textContent =
+          '❌ Wrong username or password. ' + attemptsLeft + ' attempt' +
+          (attemptsLeft === 1 ? '' : 's') + ' remaining.';
+        warningBox.classList.add('visible');
+      }
+    }
+
+    // ============================================
+    // CLEAR ERRORS
+    // Removes all red borders and error messages
+    // before each new validation attempt.
+    // ============================================
+    function clearErrors() {
+      // Remove red borders
+      document.getElementById('username').classList.remove('error-input');
+      document.getElementById('password').classList.remove('error-input');
+
+      // Hide error messages
+      document.getElementById('username-error').classList.remove('visible');
+      document.getElementById('password-error').classList.remove('visible');
+
+      // Hide success box
+      document.getElementById('success-box').classList.remove('visible');
+    }
+
+  </script>
+</body>
+</html>

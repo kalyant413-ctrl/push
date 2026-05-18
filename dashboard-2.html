@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>ePaisa – Dashboard</title>
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet"/>
+  <style>
+    /* =============================================
+       WHAT IS CSS?
+       CSS makes things look good — colors, sizes,
+       fonts, layout. Think of it as the "styling"
+       layer on top of your HTML structure.
+    ============================================= */
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Sora', sans-serif;
+      background: #0a0f1e;
+      color: #e8eaf0;
+      min-height: 100vh;
+    }
+
+    /* TOP NAVIGATION BAR */
+    .navbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 18px 32px;
+      background: #0d1226;
+      border-bottom: 1px solid #1e2d5a;
+    }
+
+    .logo {
+      font-family: 'Space Mono', monospace;
+      font-size: 22px;
+      font-weight: 700;
+      color: #4f9cf9;
+      letter-spacing: -1px;
+    }
+
+    .logo span { color: #e8eaf0; }
+
+    .nav-user {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .nav-user .username {
+      font-size: 14px;
+      color: #8892b0;
+    }
+
+    /* LOGOUT BUTTON IN NAVBAR */
+    .btn-logout {
+      /* This is your logout button! */
+      background: transparent;
+      border: 1px solid #ff4d6d;
+      color: #ff4d6d;
+      padding: 8px 18px;
+      border-radius: 8px;
+      font-family: 'Sora', sans-serif;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .btn-logout:hover {
+      background: #ff4d6d;
+      color: white;
+    }
+
+    /* MAIN PAGE CONTENT */
+    .main {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 40px 24px;
+    }
+
+    .greeting {
+      font-size: 13px;
+      color: #8892b0;
+      margin-bottom: 4px;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+    }
+
+    .page-title {
+      font-size: 28px;
+      font-weight: 600;
+      color: #e8eaf0;
+      margin-bottom: 32px;
+    }
+
+    /* =============================================
+       WALLET BALANCE CARD
+       This is the big card that shows the balance.
+       It's the most important part of this page.
+    ============================================= */
+    .balance-card {
+      background: linear-gradient(135deg, #1a2744 0%, #0f1d3d 100%);
+      border: 1px solid #1e3a6e;
+      border-radius: 20px;
+      padding: 36px;
+      margin-bottom: 28px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Decorative circle behind the card (just visual) */
+    .balance-card::before {
+      content: '';
+      position: absolute;
+      top: -60px;
+      right: -60px;
+      width: 200px;
+      height: 200px;
+      background: radial-gradient(circle, rgba(79,156,249,0.15) 0%, transparent 70%);
+      border-radius: 50%;
+    }
+
+    .balance-label {
+      font-size: 13px;
+      color: #8892b0;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-bottom: 12px;
+    }
+
+    .balance-amount {
+      font-family: 'Space Mono', monospace;
+      font-size: 48px;
+      font-weight: 700;
+      color: #4f9cf9;
+      margin-bottom: 6px;
+      /* This value gets replaced by JavaScript below */
+    }
+
+    .balance-amount .currency {
+      font-size: 24px;
+      color: #8892b0;
+      margin-right: 4px;
+    }
+
+    .balance-updated {
+      font-size: 12px;
+      color: #8892b0;
+      margin-top: 8px;
+    }
+
+    /* REFRESH BUTTON */
+    .btn-refresh {
+      margin-top: 20px;
+      background: transparent;
+      border: 1px solid #2a3f6e;
+      color: #4f9cf9;
+      padding: 10px 20px;
+      border-radius: 8px;
+      font-family: 'Sora', sans-serif;
+      font-size: 13px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.2s ease;
+    }
+
+    .btn-refresh:hover {
+      background: #1e3a6e;
+    }
+
+    /* SPINNING ANIMATION when refreshing */
+    .spin { animation: spin 1s linear infinite; }
+    @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+
+    /* QUICK STATS ROW */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      margin-bottom: 28px;
+    }
+
+    .stat-card {
+      background: #0d1226;
+      border: 1px solid #1e2d5a;
+      border-radius: 14px;
+      padding: 20px;
+    }
+
+    .stat-label {
+      font-size: 12px;
+      color: #8892b0;
+      margin-bottom: 8px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .stat-value {
+      font-family: 'Space Mono', monospace;
+      font-size: 20px;
+      font-weight: 700;
+      color: #e8eaf0;
+    }
+
+    .stat-value.green { color: #43d9a0; }
+    .stat-value.red   { color: #ff4d6d; }
+
+    /* RECENT TRANSACTIONS LIST */
+    .section-title {
+      font-size: 15px;
+      font-weight: 600;
+      color: #e8eaf0;
+      margin-bottom: 16px;
+    }
+
+    .transaction-list { display: flex; flex-direction: column; gap: 10px; }
+
+    .tx-item {
+      background: #0d1226;
+      border: 1px solid #1e2d5a;
+      border-radius: 12px;
+      padding: 16px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .tx-name { font-size: 14px; font-weight: 500; color: #e8eaf0; }
+    .tx-date { font-size: 12px; color: #8892b0; margin-top: 3px; }
+    .tx-amount { font-family: 'Space Mono', monospace; font-size: 15px; font-weight: 700; }
+    .tx-amount.credit { color: #43d9a0; }
+    .tx-amount.debit  { color: #ff4d6d; }
+
+    /* =============================================
+       CONFIRMATION MODAL (POPUP)
+       This is the "Are you sure?" box that appears
+       when the user clicks Logout.
+    ============================================= */
+    .modal-overlay {
+      /* Hidden by default — only shows when logout is clicked */
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.7);
+      z-index: 999;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      /* Hidden using visibility instead of display:none so flex works */
+      visibility: hidden;
+      opacity: 0;
+      transition: opacity 0.2s ease;
+    }
+
+    /* When JavaScript adds class "active", it becomes visible */
+    .modal-overlay.active {
+      visibility: visible;
+      opacity: 1;
+    }
+
+    .modal {
+      background: #0d1226;
+      border: 1px solid #1e2d5a;
+      border-radius: 20px;
+      padding: 36px;
+      max-width: 380px;
+      width: 90%;
+      text-align: center;
+    }
+
+    .modal-icon { font-size: 40px; margin-bottom: 16px; }
+
+    .modal h3 {
+      font-size: 20px;
+      font-weight: 600;
+      color: #e8eaf0;
+      margin-bottom: 10px;
+    }
+
+    .modal p {
+      font-size: 14px;
+      color: #8892b0;
+      margin-bottom: 28px;
+      line-height: 1.6;
+    }
+
+    .modal-buttons { display: flex; gap: 12px; }
+
+    .btn-cancel {
+      flex: 1;
+      padding: 12px;
+      border-radius: 10px;
+      border: 1px solid #1e2d5a;
+      background: transparent;
+      color: #8892b0;
+      font-family: 'Sora', sans-serif;
+      font-size: 14px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .btn-cancel:hover { background: #1a2744; color: #e8eaf0; }
+
+    .btn-confirm-logout {
+      flex: 1;
+      padding: 12px;
+      border-radius: 10px;
+      border: none;
+      background: #ff4d6d;
+      color: white;
+      font-family: 'Sora', sans-serif;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .btn-confirm-logout:hover { background: #e8374f; }
+
+    /* =============================================
+       TOAST NOTIFICATION
+       The small popup that says "Logged out!" or
+       "Balance refreshed!" at the top of the screen.
+    ============================================= */
+    .toast {
+      position: fixed;
+      top: 24px;
+      right: 24px;
+      background: #1a2744;
+      border: 1px solid #43d9a0;
+      color: #43d9a0;
+      padding: 14px 22px;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 500;
+      opacity: 0;
+      transform: translateY(-10px);
+      transition: all 0.3s ease;
+      z-index: 9999;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .toast.error {
+      border-color: #ff4d6d;
+      color: #ff4d6d;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- =============================================
+       WHAT IS HTML?
+       HTML is the structure of your page — like the
+       skeleton. Every <tag> creates an element on
+       the screen. Tags come in pairs: <div> ... </div>
+  ============================================= -->
+
+  <!-- TOP NAVIGATION BAR -->
+  <nav class="navbar">
+    <div class="logo">e<span>Paisa</span></div>
+    <div class="nav-user">
+      <!-- Shows the logged-in user's name -->
+      <span class="username">Welcome, Kalyan</span>
+      <!--
+        LOGOUT BUTTON
+        onclick="showLogoutModal()" means:
+        "when this button is clicked, run the
+        JavaScript function called showLogoutModal"
+      -->
+      <button class="btn-logout" onclick="showLogoutModal()">
+        ⏻ Logout
+      </button>
+    </div>
+  </nav>
+
+  <!-- MAIN CONTENT AREA -->
+  <main class="main">
+    <p class="greeting">Dashboard</p>
+    <h1 class="page-title">Your Wallet</h1>
+
+    <!-- =============================================
+         WALLET BALANCE CARD
+         The id="balance-amount" lets JavaScript
+         find this element and update the number.
+    ============================================= -->
+    <div class="balance-card">
+      <p class="balance-label">Available Balance</p>
+      <div class="balance-amount">
+        <span class="currency">Rs.</span>
+        <!--
+          id="balance-amount" is like a name tag.
+          JavaScript will find this by its id and
+          replace "Loading..." with the real balance.
+        -->
+        <span id="balance-amount">Loading...</span>
+      </div>
+      <p class="balance-updated" id="last-updated">Fetching latest balance...</p>
+
+      <!--
+        REFRESH BUTTON
+        onclick="refreshBalance()" = when clicked,
+        run the refreshBalance JavaScript function
+      -->
+      <button class="btn-refresh" onclick="refreshBalance()">
+        <span id="refresh-icon">↻</span> Refresh Balance
+      </button>
+    </div>
+
+    <!-- QUICK STATS (Money In / Money Out / Transactions) -->
+    <div class="stats-grid">
+      <div class="stat-card">
+        <p class="stat-label">Money In</p>
+        <p class="stat-value green">Rs. 12,500</p>
+      </div>
+      <div class="stat-card">
+        <p class="stat-label">Money Out</p>
+        <p class="stat-value red">Rs. 4,200</p>
+      </div>
+      <div class="stat-card">
+        <p class="stat-label">Transactions</p>
+        <p class="stat-value">8</p>
+      </div>
+    </div>
+
+    <!-- RECENT TRANSACTIONS LIST -->
+    <p class="section-title">Recent Transactions</p>
+    <div class="transaction-list">
+      <div class="tx-item">
+        <div>
+          <p class="tx-name">Received from Baibhav</p>
+          <p class="tx-date">Today, 3:45 PM</p>
+        </div>
+        <span class="tx-amount credit">+ Rs. 500</span>
+      </div>
+      <div class="tx-item">
+        <div>
+          <p class="tx-name">NEA Electricity Bill</p>
+          <p class="tx-date">Yesterday, 11:20 AM</p>
+        </div>
+        <span class="tx-amount debit">- Rs. 1,200</span>
+      </div>
+      <div class="tx-item">
+        <div>
+          <p class="tx-name">Mobile Recharge – Ncell</p>
+          <p class="tx-date">May 15, 9:00 AM</p>
+        </div>
+        <span class="tx-amount debit">- Rs. 300</span>
+      </div>
+    </div>
+  </main>
+
+  <!-- =============================================
+       LOGOUT CONFIRMATION MODAL (POPUP)
+       This is hidden by default. It only appears
+       when the user clicks the Logout button.
+       The JavaScript below controls when it shows.
+  ============================================= -->
+  <div class="modal-overlay" id="logout-modal">
+    <div class="modal">
+      <div class="modal-icon">👋</div>
+      <h3>Logging out?</h3>
+      <p>Are you sure you want to log out of your ePaisa account?</p>
+      <div class="modal-buttons">
+        <!-- Cancel = hide the popup, do nothing -->
+        <button class="btn-cancel" onclick="hideLogoutModal()">Cancel</button>
+        <!-- Confirm = actually log out -->
+        <button class="btn-confirm-logout" onclick="confirmLogout()">Yes, Logout</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATION (small popup message) -->
+  <div class="toast" id="toast"></div>
+
+
+  <!-- =============================================
+       JAVASCRIPT
+       JavaScript makes things interactive and alive.
+       It runs in the browser and can change what's
+       on the page, show/hide things, fetch data, etc.
+
+       Think of HTML as the house structure,
+       CSS as the paint and decoration,
+       JavaScript as the electricity and plumbing.
+  ============================================= -->
+  <script>
+
+    // ============================================
+    // FAKE BALANCE DATA
+    // In a real project, this number comes from
+    // your backend (Abhaya's API). For now, we
+    // use a fake number to show how it works.
+    // ============================================
+    let currentBalance = 8300;
+
+    // This function runs automatically when the page loads
+    function loadBalance() {
+      // In a real project, you would write:
+      // const response = await fetch('/api/wallet/balance');
+      // const data = await response.json();
+      // currentBalance = data.balance;
+
+      // For now, we use our fake number:
+      document.getElementById('balance-amount').textContent =
+        currentBalance.toLocaleString('en-IN');
+
+      // Show the time it was last updated
+      const now = new Date();
+      document.getElementById('last-updated').textContent =
+        'Last updated: ' + now.toLocaleTimeString();
+    }
+
+    // ============================================
+    // REFRESH BALANCE FUNCTION
+    // Called when user clicks the Refresh button.
+    // Shows a spinning icon while "loading",
+    // then updates the balance.
+    // ============================================
+    function refreshBalance() {
+      // Show spinning animation
+      const icon = document.getElementById('refresh-icon');
+      icon.classList.add('spin');
+
+      // Wait 1.5 seconds (simulating a network request)
+      // In real project this would be: await fetch('/api/wallet/balance')
+      setTimeout(() => {
+        icon.classList.remove('spin'); // stop spinning
+        loadBalance();                 // update the balance
+        showToast('Balance updated!'); // show success message
+      }, 1500);
+    }
+
+    // ============================================
+    // LOGOUT FUNCTIONS
+    // These 3 functions control the logout popup.
+    // ============================================
+
+    // Step 1: Show the "Are you sure?" popup
+    function showLogoutModal() {
+      document.getElementById('logout-modal').classList.add('active');
+    }
+
+    // Step 2a: User clicked Cancel — hide popup, do nothing
+    function hideLogoutModal() {
+      document.getElementById('logout-modal').classList.remove('active');
+    }
+
+    // Step 2b: User clicked "Yes, Logout" — actually log them out
+    function confirmLogout() {
+      // Hide the popup
+      hideLogoutModal();
+
+      // Show success message
+      showToast('Logged out successfully!');
+
+      // In a real project you would also:
+      // - Call the backend logout API: fetch('/api/logout', {method:'POST'})
+      // - Clear the session: localStorage.clear()
+
+      // After 2 seconds, go to the login page
+      setTimeout(() => {
+        window.location.href = 'login.html';
+      }, 2000);
+    }
+
+    // ============================================
+    // TOAST NOTIFICATION FUNCTION
+    // Shows a small popup message at top-right.
+    // Automatically disappears after 3 seconds.
+    // ============================================
+    function showToast(message, isError = false) {
+      const toast = document.getElementById('toast');
+      toast.textContent = message;
+      toast.className = 'toast show' + (isError ? ' error' : '');
+
+      // Hide after 3 seconds
+      setTimeout(() => {
+        toast.className = 'toast';
+      }, 3000);
+    }
+
+    // ============================================
+    // AUTO-RUN WHEN PAGE LOADS
+    // This line calls loadBalance() automatically
+    // as soon as the page finishes loading.
+    // ============================================
+    loadBalance();
+
+  </script>
+</body>
+</html>
